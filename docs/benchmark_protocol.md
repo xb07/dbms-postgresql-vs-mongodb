@@ -1,78 +1,78 @@
-# Reproducible DBMS benchmark protocol — DRAFT (Issue #1)
+# Quy trình benchmark DBMS có thể tái lập — BẢN NHÁP (Issue #1)
 
-> Owner: Lead. Review with M2–M5 before D8. **No measured result is claimed in this file.** This is an experimental design, not a conclusion.
+> Phụ trách: Leader. Review với M2–M5 trước D8. **Tài liệu chưa có số đo thực nghiệm.** Đây là thiết kế phương pháp, không phải kết luận.
 
-## 1. Purpose and fairness
+## 1. Mục đích và tính công bằng
 
-Compare PostgreSQL and MongoDB under **the same business question**, matched synthetic records, comparable result size and recorded run conditions. Their physical data layouts, optimizers and instrumentation differ; do not interpret one metric alone as a universal DBMS ranking.
+So sánh PostgreSQL và MongoDB trên **cùng bài toán nghiệp vụ**, dữ liệu tổng hợp tương đương, lượng kết quả có thể đối chiếu và điều kiện chạy được ghi nhận. Hai hệ thống khác nhau về cách lưu trữ, bộ tối ưu hóa và công cụ đo; không kết luận DBMS nào tốt hơn toàn diện chỉ từ một metric.
 
-**Two types of observations (must not be mixed):**
-1. **End-to-end query latency:** run from the same benchmark client, record elapsed time with monotonic timer (e.g., Node.js `process.hrtime.bigint()`), and state whether response decoding/fetch is included.
-2. **DBMS diagnostics:** PostgreSQL `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`; MongoDB `.explain("executionStats")`. Compare access strategies and examined rows/keys/docs **qualitatively**; these diagnostic timings are not directly interchangeable with client-observed latency.
+**Hai nhóm số liệu không được trộn lẫn:**
+1. **End-to-end query latency:** đo trên cùng benchmark client, dùng đồng hồ monotonic (ví dụ Node.js `process.hrtime.bigint()`); ghi rõ có tính thời gian nhận/giải mã kết quả không.
+2. **DBMS diagnostics:** PostgreSQL `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)`; MongoDB `.explain("executionStats")`. Dùng để phân tích access method và số rows/keys/docs được duyệt. **Không coi thời gian diagnostics hai hệ thống là số đo latency trực tiếp tương đương.**
 
-### Execution environment to record
+### Thông tin môi trường cần ghi
 
-- Git commit SHA, benchmark script version, UTC/local timestamp.
-- Docker Desktop/Engine/Compose versions; PostgreSQL/MongoDB **actual versions** (not just tags).
-- OS/WSL2, CPU architecture, CPU core count, RAM available; Docker memory/CPU limits and other active containers.
-- Data generator seed, record count, field distribution, skew/selectivity, DB names, collation and schema/model versions.
-- Index definitions and which are present for each run; PostgreSQL ANALYZE/statistics status; MongoDB index build status.
-- Connections, concurrency, batch size, isolation/read/write concern where relevant; warm-up and repetitions.
+- Git commit SHA, phiên bản benchmark script, ngày giờ và múi giờ.
+- Docker Desktop/Engine/Compose và phiên bản PostgreSQL/MongoDB **thực tế** (không chỉ image tag).
+- OS/WSL2, kiến trúc CPU, số core, RAM khả dụng, giới hạn Docker CPU/RAM và các container khác đang chạy.
+- Random seed, số bản ghi, phân phối và độ lệch dữ liệu, selectivity, tên database, collation, phiên bản schema/model.
+- Định nghĩa index và những index thực sự tồn tại lúc đo; trạng thái PostgreSQL ANALYZE/statistics và MongoDB index build.
+- Số kết nối, concurrency, batch size, isolation/read/write concern khi phù hợp, số lần warm-up và số lần lặp.
 
-**Reference machine:** use one designated machine for final comparative numbers. Different machines may be used for development, but final published numbers should be rerun together on this reference environment. If external activity makes the host unstable, postpone measurements and record the deviation.
+**Reference machine:** dùng một máy chuẩn để tạo số liệu so sánh cuối cùng. Mỗi thành viên có thể phát triển trên laptop riêng nhưng phải chạy lại kết quả dùng trong report trên máy chuẩn. Nếu máy đang chạy tác vụ gây nhiễu, dời lần đo và ghi nguyên nhân.
 
-## 2. Dataset and run plan (to approve with Member 2)
+## 2. Dataset và kế hoạch đo (cần M2 duyệt)
 
-- Fixed-seed synthetic e-commerce records, same customer/product/order semantics, primary/foreign key relationships or equivalent embedded/reference document semantics.
-- Product cardinalities **proposal:** 10,000 (small) and 100,000 (medium); 1,000,000 optional *only if the reference machine handles it*. Record sizes, category distribution, stock and price distribution must be documented.
-- Seed/reset in a controlled, documented way. Verify row/document counts and checksums or normalized result comparisons.
-- Use identical query parameters at each scale, track selected/returned counts, and deliberately test high vs low selectivity.
-- Allow planner statistics to update consistently; don't force a PostgreSQL or MongoDB index path in the principal comparison.
-- Index comparisons must exclude primary-key/`_id` lookup predicates when measuring baseline "without the tested secondary index"; built-in/constraint indexes cannot simply be assumed absent.
+- Dataset E-commerce sinh tổng hợp bằng **seed cố định**; cùng thông tin Customer/Product/Order và quan hệ nghiệp vụ trên cả hai DBMS, dù cách lưu quan hệ bằng khóa hay embed/reference có thể khác.
+- **Quy mô đề xuất:** 10.000 sản phẩm (nhỏ), 100.000 sản phẩm (trung bình); 1.000.000 chỉ là tùy chọn **nếu máy chuẩn chịu được**. Ghi rõ kích thước record, phân phối category/stock/price.
+- Có seed/reset được mô tả rõ; đối chiếu row/document counts và checksum hoặc normalized results khi phù hợp.
+- Dùng cùng query parameters ở từng quy mô; lưu số bản ghi được chọn/trả về; thử cả điều kiện selectivity cao và thấp.
+- Cập nhật planner statistics phù hợp và nhất quán; không ép DBMS chọn index trong so sánh chính.
+- Khi đo baseline **không có secondary index đang khảo sát**, tránh dùng predicate primary-key/`_id`. Phải kiểm kê index được tạo ngầm bởi PK/unique constraints.
 
-## 3. Recommended measurement sequence (team protocol, adjustable at D5)
+## 3. Quy trình đo đề xuất (có thể điều chỉnh khi chốt D5)
 
-1. Select scenario, commit, scale, seed, index configuration; reseed/reset as required and record the setup.
-2. Validate **correctness**: result identifiers/counts match across both systems for equivalent business queries.
-3. Warm up **5 times**, then measure **20 repetitions** per DB/query/configuration; these counts are a proposed minimum protocol, not a course rule.
-4. Keep each database at the same configured concurrency for the comparison; vary run order between DBMSs/configurations to reduce order effects. Don't run both timed workloads simultaneously unless that is the study goal.
-5. Record individual sample times (raw CSV), calculate median, p95 and spread; retain errors/timeouts as explicit outcomes, not silently omitted.
-6. Capture explain plans separately (diagnostic runs), along with query/parameters/index DDL.
-7. Run each scenario at least twice on separate measurement sessions when practical, noting caching/warm-start limitations.
-8. Report any limits (different optimizer semantics, storage format, host resource contention, driver differences).
+1. Xác định scenario, Git commit, quy mô/seed, index configuration và query; reset/seed khi cần, lưu cấu hình.
+2. Kiểm tra **correctness**: cùng business query phải cho cùng bộ ID/số lượng kết quả trên hai DBMS.
+3. Chạy **5 lần warm-up**, rồi đo **20 lần lặp** cho mỗi DB/query/index configuration. Đây là đề xuất nhóm, **không phải con số bắt buộc từ đề môn học**.
+4. Giữ concurrency như nhau; thay đổi thứ tự chạy các DBMS/cấu hình để hạn chế sai lệch do thứ tự. Không đồng thời chạy hai timed workload trừ khi đó chính là scenario cần nghiên cứu.
+5. Lưu từng latency sample vào raw CSV; tính median, p95, độ phân tán; lỗi và timeout phải lưu như outcome chứ không âm thầm loại bỏ.
+6. Lưu explain plans bằng lượt chạy riêng để phân tích, kèm query, tham số và index DDL.
+7. Nếu có điều kiện, lặp lại từng scenario trong ít nhất hai phiên đo khác nhau; ghi hạn chế do cache/warm-start.
+8. Nêu hạn chế: optimizer khác nhau, data model/storage format, nhiễu tài nguyên, driver và môi trường.
 
-**Avoid:** cherry-picking fastest run, comparing PostgreSQL plan time with MongoDB client latency, comparing MongoDB `executionTimeMillis` against unrelated PostgreSQL measurements, or claiming index always improves performance.
+**Không được:** chọn riêng lần chạy nhanh nhất; so PostgreSQL planning time với MongoDB client latency; coi MongoDB `executionTimeMillis` tương đương bất kỳ số đo PostgreSQL không cùng phương pháp; khẳng định index luôn tăng hiệu năng.
 
-## 4. Standard CSV schema
+## 4. Định dạng raw CSV thống nhất
 
 `run_id,git_sha,dbms,db_version,scenario,dataset_size,seed,index_config,query_params,iteration,warmup,latency_ms,returned_count,status,error_code,started_at`
 
-Additional files per run: `environment.json`, `index_definitions.sql|js`, `plans/postgres/*.json`, `plans/mongodb/*.json`, `results.csv`, `analysis.md`.
+Các file bổ sung mỗi lần chạy: `environment.json`, `index_definitions.sql|js`, `plans/postgres/*.json`, `plans/mongodb/*.json`, `results.csv`, `analysis.md`.
 
-## 5. Shared folder convention
+## 5. Quy ước thư mục chung
 
 ```text
 experiments/<topic>/
   README.md
   scripts/
   plans/
-  results/          # small sanitized CSV samples; large output via shared artifact link
+  results/          # chỉ commit CSV mẫu đã loại dữ liệu nhạy cảm; file lớn chia sẻ qua artifact
   analysis.md
 ```
 
-Each README must contain exact commands, prerequisites, expected results, cleanup/reset steps and related Issue number.
+README của mỗi experiment ghi: lệnh chạy chính xác, điều kiện chuẩn bị, expected results, cách cleanup/reset và Issue liên quan.
 
-## 6. Topic-specific metrics
+## 6. Metric theo từng topic
 
-| Topic | Required correctness checks | Suggested observations |
+| Topic | Kiểm tra correctness | Quan sát đề xuất |
 |---|---|---|
-| Storage | Same business facts and data counts; explain embed/reference tradeoffs | DB footprint, document/row sizes, import time (clearly separated) |
-| Indexing | Same predicates/result IDs across baseline, single, composite | median/p95, plan/access method, keys/docs/rows scanned, index size |
-| Query Processing | Same query semantics/output (including null, order, duplicates) | latency, results, plan stages, returned/total examined |
-| Transactions | All-or-nothing order+inventory invariant on success/failure | commit/rollback correctness, errors, duration |
-| Concurrency | No invalid stock/order state; outcomes under contention | throughput, latency, retries, conflicts/error rate |
+| Storage | Cùng thông tin nghiệp vụ và số lượng; giải thích trade-off embed/reference | DB footprint, row/document sizes, import time (đo riêng) |
+| Indexing | Cùng predicates/result IDs giữa baseline, single-field, composite | median/p95, access plan, scanned keys/docs/rows, index size |
+| Query Processing | Cùng ngữ nghĩa/output, kể cả null, thứ tự và trùng lặp | latency, kết quả, plan stages, examined/returned |
+| Transaction | Invariant all-or-nothing cho order + inventory khi thành công/thất bại | commit/rollback correctness, errors, duration |
+| Concurrency | Không xuất hiện trạng thái tồn kho/đơn hàng sai khi tranh chấp | throughput, latency, retries, conflicts/error rate |
 
-## 7. Source documentation
+## 7. Nguồn chính thức
 
 - PostgreSQL EXPLAIN: https://www.postgresql.org/docs/current/using-explain.html
 - PostgreSQL indexes: https://www.postgresql.org/docs/current/indexes.html
