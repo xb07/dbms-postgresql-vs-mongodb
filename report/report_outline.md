@@ -1,69 +1,70 @@
-# Technical report outline — DRAFT (Issue #1)
+# Đề cương báo cáo kỹ thuật — BẢN NHÁP (Issue #1)
 
-Course: Database Management Systems — Semester 261.
-Project: PostgreSQL vs MongoDB for a proposed E-commerce Order & Inventory Management Web Application.
+**Môn học:** Database Management Systems — Học kỳ 261.
+**Đề tài:** PostgreSQL vs MongoDB trong ứng dụng web quản lý đơn hàng và tồn kho E-commerce (domain dự kiến).
 
-**Style target:** 7 numbered major sections, with Appendices placed after References. The assignment's highest report-structure rubric band expects an Introduction, a Conclusion with self-assessment, and References. Draft section allocations below are suggested, not grade guarantees.
+**Định hướng cấu trúc:** 7 chương lớn được đánh số; phần Phụ lục đặt sau References. Theo rubric, mức cao nhất của cấu trúc báo cáo yêu cầu có Introduction, Conclusion kèm self-assessment và References. Phân công dưới đây là đề xuất, **không bảo đảm một mức điểm cụ thể**.
 
-## 1. Introduction (Lead)
-- Domain/problem and motivation
-- Goals and scope; 5 DBMS comparison topics
-- Research questions and report organization
-- Clarify business context in which “better DBMS” is evaluated
+## 1. Introduction — Giới thiệu (Leader)
+- Bối cảnh/domain, vấn đề và động lực chọn đề tài.
+- Mục tiêu, phạm vi, 5 topic DBMS cần so sánh.
+- Câu hỏi nghiên cứu và cách tổ chức báo cáo.
+- Giải thích thế nào là DBMS "phù hợp hơn" **trong context ứng dụng đã chọn**.
 
-## 2. Application Requirements & Data Design (M2 supplies, Lead edits)
-- Actor stories, >=10 non-login functions, 8 mandated query/update types (traceability table)
-- PostgreSQL ERD/schema/constraints; MongoDB document model/embedding/references
-- Data dictionary, dataset generation, seed, sample records, architectural decisions
+## 2. Application Requirements & Data Design — Yêu cầu và thiết kế dữ liệu (M2 cung cấp, Leader biên tập)
+- User stories; tối thiểu 10 chức năng không tính login/logout; 8 loại query/update bắt buộc và ma trận đối chiếu.
+- PostgreSQL ERD/schema/constraints; MongoDB document model, embedding và references.
+- Data dictionary, cách generate/seed dataset, bản ghi mẫu và quyết định kiến trúc.
 
-## 3. Experimental Methodology (Lead coordinates, each member supplies)
-- Shared environment, Docker/DB versions, reference benchmark machine
-- Fairness criteria, query semantics, index definitions, sizes/selectivity, timing protocol
-- Correctness checks, reproducibility, study limitations
-- **3.1 Storage & management** (M2)
-- **3.2 Indexing** (Lead)
-- **3.3 Query processing** (M3)
-- **3.4 Transactions** (M4)
-- **3.5 Concurrency control** (M5)
-- For each subsection: objective → theory and prior docs (cited) → implementation on both DBMSs → experiment design → measured results → analysis → application relevance → limitations.
+## 3. Experimental Methodology — Phương pháp và các thực nghiệm (Leader điều phối, từng người cung cấp)
+- Môi trường chung: Docker/DB versions và reference benchmark machine.
+- Công bằng thực nghiệm: query semantics, index definitions, dataset size/selectivity và quy trình đo thời gian.
+- Kiểm tra correctness, reproducibility và giới hạn của nghiên cứu.
+- **3.1 Storage & Management** (M2).
+- **3.2 Indexing** (Leader).
+- **3.3 Query Processing** (M3).
+- **3.4 Transaction** (M4).
+- **3.5 Concurrency Control** (M5).
 
-## 4. Web Application Design & Implementation (M2–M5 supply, Lead edits)
-- Architecture diagram: React/Vite ↔ Express ↔ database adapter
-- Data access and API contract; justify selected DBMS for MVP
-- Implemented business functions and screenshots
-- Validation, error handling, setup, demo walk-through, test strategy
+**Mẫu áp dụng cho mỗi topic:** Mục tiêu → Lý thuyết & tài liệu nguồn (trích dẫn) → Triển khai trên cả hai DBMS → Thiết kế experiment → Kết quả đo → Phân tích → Liên hệ application → Giới hạn.
 
-## 5. Results, Comparative Discussion & DBMS Recommendation (Lead)
-- Summary table by each of five topics, linked to raw results/plots/queries
-- Trade-offs: performance, consistency, model suitability, development cost
-- Recommendation **for this application's specific workload**, not a universal winner
-- Reliability/limitations; optional bonus work clearly separated from required work
+## 4. Web Application Design & Implementation — Thiết kế và xây dựng ứng dụng (M2–M5 cung cấp, Leader biên tập)
+- Architecture diagram: React/Vite ↔ Express ↔ database adapter.
+- Data access, API contract và lý do chọn DBMS chạy ứng dụng MVP.
+- Các chức năng đã hiện thực và ảnh minh chứng.
+- Input validation, xử lý lỗi, setup, hướng dẫn demo và phương pháp test.
 
-## 6. Conclusion & Self-assessment (Lead + member feedback)
-- Findings and whether objectives/requirements were satisfied
-- Known weaknesses, measured vs unmeasured claims, future work
-- Contributions of each member; lessons learned; integrity check
+## 5. Results, Comparative Discussion & DBMS Recommendation — Kết quả và kết luận lựa chọn DBMS (Leader)
+- Bảng so sánh tổng hợp 5 topic, có liên kết về raw results, biểu đồ, query và plans.
+- Trade-off về performance, consistency, data model suitability và development cost.
+- Khuyến nghị **theo workload ứng dụng đang xét**, không tuyên bố DBMS thắng toàn diện.
+- Độ tin cậy, giới hạn, phần bonus (nếu có) được tách khỏi nội dung bắt buộc.
 
-## 7. References (All contribute; Lead normalizes)
-- Official DBMS/documentation + academically suitable sources as needed
-- Cite statements, algorithms, documentation and borrowed figures/code
-- Use one citation style consistently (choose IEEE or APA at kickoff)
+## 6. Conclusion & Self-assessment — Kết luận và tự đánh giá (Leader, nhận phản hồi từ các thành viên)
+- Những phát hiện chính và mức hoàn thành mục tiêu/yêu cầu.
+- Điểm yếu, phân biệt nhận định đã đo với nhận định chưa kiểm chứng, định hướng mở rộng.
+- Mức đóng góp từng người, bài học kinh nghiệm và rà soát tính trung thực.
 
-## Appendices (not standalone major sections)
-- A. Meeting minutes & team contributions
-- B. Query mapping, DDL, model samples, API specification
-- C. Experiment scripts, raw result links, configuration and explain plans
-- D. Setup/README and full functional acceptance matrix
-- E. Presentation/demo script and screenshots if useful
+## 7. References — Tài liệu tham khảo (mọi người đóng góp, Leader chuẩn hóa)
+- Tài liệu DBMS chính thức và nguồn học thuật phù hợp khi cần.
+- Trích dẫn cho thông tin lý thuyết, thuật toán, tài liệu tham khảo và hình/code sử dụng lại.
+- Thống nhất một citation style (chọn IEEE hoặc APA trong kickoff).
 
-## Submission/ownership gates
+## Phụ lục (không tính là chương lớn riêng)
+- A. Meeting minutes và bảng đóng góp thành viên.
+- B. Ma trận query/update, DDL, dữ liệu mẫu, API specification.
+- C. Experiment scripts, raw results, cấu hình môi trường và explain plans.
+- D. README/setup và ma trận nghiệm thu toàn bộ functional requirements.
+- E. Kịch bản demo, slide/ảnh minh chứng nếu cần.
 
-| Deliverable | Owner | When |
+## Mốc bàn giao và trách nhiệm
+
+| Sản phẩm | Phụ trách | Deadline |
 |---|---|---|
-| Skeleton and style decisions | Lead | D5 |
-| Each topic section draft + source links + screenshots | Topic owner | D22–D23 |
-| App design and evidence | M2–M5 | by D25 |
-| Cross-topic analysis + self-assessment | Lead | D24–D26 |
-| Whole report proofreading and reference audit | All; Lead final | D26–D28 |
+| Khung report, quy định trình bày và citation | Leader | D5 |
+| Bản thô từng topic kèm nguồn, ảnh, raw results | Người phụ trách topic | D22–D23 |
+| Nội dung kiến trúc ứng dụng và evidence | M2–M5 | Trước D25 |
+| Phân tích tổng hợp và self-assessment | Leader | D24–D26 |
+| Proofread toàn bộ, rà soát references | Cả nhóm; Leader chốt | D26–D28 |
 
-**Assignment source:** `Assignment_HK261_A01.pdf`, pp. 1–4, especially §2 Outcome, §3 Assessment and §4 Bonus.
+**Nguồn yêu cầu môn học:** `Assignment_HK261_A01.pdf`, trang 1–4, đặc biệt §2 Outcome, §3 Assessment và §4 Bonus.
