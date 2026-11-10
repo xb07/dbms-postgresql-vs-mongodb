@@ -299,3 +299,15 @@ vite.config.ts.timestamp-*
 .turbo
 
 DBMS_BTL_29_TEST/
+
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+*.pyd
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
