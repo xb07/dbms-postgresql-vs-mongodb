@@ -4,6 +4,8 @@ from typing import Annotated
 from fastapi import Query
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.schemas.money import MoneyValue
+
 
 class CategorySummary(BaseModel):
     category_id: int
@@ -14,7 +16,7 @@ class ProductResponse(BaseModel):
     product_id: int
     sku: str
     name: str
-    price_vnd: int
+    price_vnd: MoneyValue
     stock_qty: int
     category: CategorySummary
 
