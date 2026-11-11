@@ -42,11 +42,11 @@ class Settings:
 
     @property
     def DEBUG(self) -> bool:
-        return os.getenv("DEBUG", "True").lower() in ("true", "1", "t")
+        return os.getenv("DEBUG", "False").lower() in ("true", "1", "t")
 
     @property
     def CORS_ORIGINS(self) -> List[str]:
-        return [
+        origins = [
             origin.strip()
             for origin in os.getenv(
                 "CORS_ORIGINS",
@@ -54,6 +54,9 @@ class Settings:
             ).split(",")
             if origin.strip()
         ]
+        if "*" in origins:
+            raise ValueError("CORS_ORIGINS must list explicit origins; wildcard origins are not allowed with credentials.")
+        return origins
 
     @property
     def DB_TARGET(self) -> str:

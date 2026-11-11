@@ -1,7 +1,13 @@
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import type { ApiHealthResponse, ApiError, Customer, CustomerCreatePayload, CustomerOrderHistory, OrderCreatePayload, OrderCreateResponse, OrderDetail, OrderListResponse, Product, ProductCreatePayload, ProductFilters, ProductListResponse, ProductUpdatePayload, RevenueReportResponse, StockAdjustmentResponse, StockMovementListResponse, StockReceiptResponse, TopCustomersReportResponse } from '../types/api';
 
-const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+const API_BASE_URL: string = import.meta.env.VITE_API_BASE_URL || (
+  import.meta.env.DEV ? 'http://localhost:8000' : ''
+);
+
+if (!import.meta.env.DEV && !API_BASE_URL) {
+  throw new Error('VITE_API_BASE_URL must be configured for production builds.');
+}
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

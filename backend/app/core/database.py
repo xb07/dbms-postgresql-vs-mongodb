@@ -20,12 +20,17 @@ def init_db_pool() -> Optional[ConnectionPool]:
     """Initializes the database connection pool using environment settings."""
     global _pool
     if _pool is None:
+        # Evaluate required settings before the recoverable pool-open block so
+        # invalid deployment configuration fails clearly during application startup.
+        conninfo = settings.conninfo
+        min_size = settings.DB_POOL_MIN_SIZE
+        max_size = settings.DB_POOL_MAX_SIZE
         try:
             logger.info("Initializing PostgreSQL Connection Pool with host=%s db=%s", settings.DB_HOST, settings.DB_NAME)
             _pool = ConnectionPool(
-                conninfo=settings.conninfo,
-                min_size=settings.DB_POOL_MIN_SIZE,
-                max_size=settings.DB_POOL_MAX_SIZE,
+                conninfo=conninfo,
+                min_size=min_size,
+                max_size=max_size,
                 # Open lazily in the background so startup remains non-blocking while
                 # still leaving the pool usable by request handlers.
                 open=True,
