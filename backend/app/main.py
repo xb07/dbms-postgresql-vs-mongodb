@@ -15,13 +15,13 @@ logger = logging.getLogger("dbms_backend")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: Initialize DB Pool configuration
     logger.info("Starting up DBMS Sales & Inventory Backend...")
     init_db_pool()
-    yield
-    # Shutdown: Close DB Pool if active
-    logger.info("Shutting down DBMS Sales & Inventory Backend...")
-    close_db_pool()
+    try:
+        yield
+    finally:
+        logger.info("Shutting down DBMS Sales & Inventory Backend...")
+        close_db_pool()
 
 
 app = FastAPI(

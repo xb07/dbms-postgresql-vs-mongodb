@@ -2,12 +2,14 @@ from contextlib import contextmanager
 import logging
 from typing import Generator, Optional
 from psycopg_pool import ConnectionPool
+from psycopg_pool import PoolTimeout
 from psycopg import Connection
 from app.core.config import settings
 
 logger = logging.getLogger("dbms_backend.database")
 
 _pool: Optional[ConnectionPool] = None
+POOL_STARTUP_TIMEOUT = 10.0
 
 
 def get_pool() -> Optional[ConnectionPool]:
@@ -16,29 +18,44 @@ def get_pool() -> Optional[ConnectionPool]:
     return _pool
 
 
-def init_db_pool() -> Optional[ConnectionPool]:
-    """Initializes the database connection pool using environment settings."""
+def init_db_pool() -> ConnectionPool:
+    """Open the pool and confirm its minimum connections before startup succeeds."""
     global _pool
-    if _pool is None:
-        # Evaluate required settings before the recoverable pool-open block so
-        # invalid deployment configuration fails clearly during application startup.
-        conninfo = settings.conninfo
-        min_size = settings.DB_POOL_MIN_SIZE
-        max_size = settings.DB_POOL_MAX_SIZE
+    if _pool is not None:
+        return _pool
+
+    # Resolve required configuration before constructing the pool. Do not log
+    # conninfo because it contains credentials.
+    conninfo = settings.conninfo
+    min_size = settings.DB_POOL_MIN_SIZE
+    max_size = settings.DB_POOL_MAX_SIZE
+    pool = ConnectionPool(
+        conninfo=conninfo,
+        min_size=min_size,
+        max_size=max_size,
+        open=False,
+        timeout=POOL_STARTUP_TIMEOUT,
+    )
+    try:
+        logger.info("Opening PostgreSQL connection pool (min_size=%s)", min_size)
+        pool.open(wait=True, timeout=POOL_STARTUP_TIMEOUT)
+        # A ready pool can still have lost all connections between open and use.
+        with pool.connection(timeout=POOL_STARTUP_TIMEOUT) as conn:
+            conn.execute("SELECT 1")
+    except Exception as exc:
         try:
-            logger.info("Initializing PostgreSQL Connection Pool with host=%s db=%s", settings.DB_HOST, settings.DB_NAME)
-            _pool = ConnectionPool(
-                conninfo=conninfo,
-                min_size=min_size,
-                max_size=max_size,
-                # Open lazily in the background so startup remains non-blocking while
-                # still leaving the pool usable by request handlers.
-                open=True,
-            )
-        except Exception as e:
-            logger.warning("PostgreSQL Connection Pool creation deferred: %s", e)
+            pool.close()
+        finally:
             _pool = None
-    return _pool
+        if isinstance(exc, PoolTimeout):
+            logger.error("PostgreSQL connection pool did not become ready before startup timeout")
+            raise RuntimeError("Database connection pool startup timed out.") from exc
+        logger.error("PostgreSQL connection pool startup failed")
+        raise RuntimeError("Database connection pool startup failed.") from exc
+
+    _pool = pool
+    logger.info("PostgreSQL connection pool is ready")
+    return pool
 
 
 def close_db_pool() -> None:
@@ -47,9 +64,9 @@ def close_db_pool() -> None:
     if _pool is not None:
         try:
             _pool.close()
-            logger.info("PostgreSQL Connection Pool closed.")
-        except Exception as e:
-            logger.error("Error closing connection pool: %s", e)
+            logger.info("PostgreSQL connection pool closed")
+        except Exception:
+            logger.exception("Error closing PostgreSQL connection pool")
         finally:
             _pool = None
 
