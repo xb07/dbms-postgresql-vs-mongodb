@@ -15,7 +15,8 @@ PostgreSQL phải chạy trước. Sau đó mở hai PowerShell terminal.
 Terminal backend:
 
 ```powershell
-Set-Location backend
+cd backend
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
@@ -23,7 +24,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 Terminal frontend:
 
 ```powershell
-Set-Location frontend
+cd frontend
+npm install
 npm run dev
 ```
 
