@@ -1,0 +1,6 @@
+﻿run_id,timestamp_utc,dbms,tier,test_case,repeat,threads,initial_stock,success,out_of_stock,conflict_errors,db_errors,retry_count,elapsed_ms,final_stock,created_orders,created_items,expected_success,expected_out_of_stock,invariant_ok,pass,error_details
+20261105T041645592053Z,2026-11-05T04:16:46+00:00,postgres,50000,CC01,1,5,10,5,0,0,0,0,35.072,5,5,5,5,0,True,True,
+20261105T041645592053Z,2026-11-05T04:16:46+00:00,postgres,50000,CC01,2,5,10,5,0,0,0,0,6.77,5,5,5,5,0,True,True,
+20261105T041645592053Z,2026-11-05T04:16:46+00:00,postgres,50000,CC01,3,5,10,5,0,0,0,0,6.824,5,5,5,5,0,True,True,
+20261105T041645592053Z,2026-11-05T04:16:47+00:00,postgres,50000,CC01,4,5,10,5,0,0,0,0,7.219,5,5,5,5,0,True,True,
+20261105T041645592053Z,2026-11-05T04:16:47+00:00,postgres,50000,CC01,5,5,10,5,0,0,0,0,9.212,5,5,5,5,0,True,True,

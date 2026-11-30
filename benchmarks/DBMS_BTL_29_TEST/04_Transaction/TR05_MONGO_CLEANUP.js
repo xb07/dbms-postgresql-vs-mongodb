@@ -1,0 +1,1 @@
+db.getSiblingDB('dbms_sales_btl').btl_lab_tx_events.deleteOne({_id:'BTL_TR05'});

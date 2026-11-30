@@ -1,0 +1,6 @@
+﻿run_id,timestamp_utc,dbms,tier,test_case,repeat,threads,initial_stock,success,out_of_stock,conflict_errors,db_errors,retry_count,elapsed_ms,final_stock,created_orders,created_items,expected_success,expected_out_of_stock,invariant_ok,pass,error_details
+20261105T043207340459Z,2026-11-05T04:32:07+00:00,mongo,50000,CC02,1,20,10,10,10,0,0,58,114.144,0,10,10,10,10,True,True,
+20261105T043207340459Z,2026-11-05T04:32:08+00:00,mongo,50000,CC02,2,20,10,10,10,0,0,72,108.177,0,10,10,10,10,True,True,
+20261105T043207340459Z,2026-11-05T04:32:08+00:00,mongo,50000,CC02,3,20,10,10,10,0,0,71,111.506,0,10,10,10,10,True,True,
+20261105T043207340459Z,2026-11-05T04:32:08+00:00,mongo,50000,CC02,4,20,10,10,10,0,0,67,102.132,0,10,10,10,10,True,True,
+20261105T043207340459Z,2026-11-05T04:32:08+00:00,mongo,50000,CC02,5,20,10,10,10,0,0,69,95.552,0,10,10,10,10,True,True,

@@ -41,11 +41,11 @@ Tạo database riêng cho ứng dụng, mặc định là `dbms_sales_app`. Khô
 createdb -U postgres dbms_sales_app
 ```
 
-Các file dataset/schema gốc không được đóng gói trong repository. Nếu cần dữ liệu demo của nhóm, lấy bản được cung cấp trong gói môn học và import vào **database ứng dụng mới** theo hướng dẫn của nhóm. Một số file schema gốc có thể chứa lệnh xóa/tạo bảng; chỉ chạy chúng trên database mới, rỗng, được dành riêng cho ứng dụng. Không import lại vào database đang có dữ liệu cần giữ.
+Bộ dữ liệu và thực nghiệm gốc đã được bổ sung tại [benchmarks](benchmarks/README.md). Giải nén dữ liệu theo hướng dẫn tại đó trước khi import vào **database ứng dụng mới** theo hướng dẫn của nhóm. Một số file schema gốc có thể chứa lệnh xóa/tạo bảng; chỉ chạy chúng trên database mới, rỗng, được dành riêng cho ứng dụng. Không import lại vào database đang có dữ liệu cần giữ.
 
 Sau khi import schema và dataset đầy đủ vào database ứng dụng, chạy migration runner từ thư mục `backend` theo các bước cài backend bên dưới. Migration 001 tạo bảng nếu chưa có; 002 gắn sequence/default và căn sequence theo ID hiện có; 003 tạo index ứng dụng. Runner ghi các migration đã áp dụng vào `schema_migrations` và bỏ qua chúng ở lần chạy sau.
 
-Runner không tự tạo database và không nạp dataset. Migration 001–003 trong repository không chứa `DROP TABLE`, nhưng luôn xác nhận `DB_NAME` trước khi chạy migration. Migration 002 hiện gọi `setval(..., COALESCE(MAX(id), 0))`; PostgreSQL sequence mặc định bắt đầu từ 1, nên quy trình này giả định các bảng có sequence đã được nạp ID dương. Hãy import dataset đầy đủ trước khi chạy runner; không coi runner hiện tại là bootstrap cho database hoàn toàn rỗng. Các file dataset không có trong repository.
+Runner không tự tạo database và không nạp dataset. Migration 001–003 trong repository không chứa `DROP TABLE`, nhưng luôn xác nhận `DB_NAME` trước khi chạy migration. Migration 002 hiện gọi `setval(..., COALESCE(MAX(id), 0))`; PostgreSQL sequence mặc định bắt đầu từ 1, nên quy trình này giả định các bảng có sequence đã được nạp ID dương. Hãy import dataset đầy đủ trước khi chạy runner; không coi runner hiện tại là bootstrap cho database hoàn toàn rỗng. Dữ liệu gốc được đóng gói trong `benchmarks/DBMS_BTL_29_TEST/00_DU_LIEU/data_50000.zip`.
 
 ## Backend
 
@@ -133,7 +133,7 @@ Không có frontend unit/E2E test script trong `frontend/package.json`. `npm run
 - Không hỗ trợ sửa/hủy/chuyển trạng thái đơn.
 - Đơn tạo mới ở trạng thái `COMPLETED` và trừ tồn; `stock_movements` chỉ ghi RECEIPT, ADJUST_IN, ADJUST_OUT, không phải sổ đầy đủ các lần bán.
 - Browser-based E2E chưa được chạy.
-- Dataset gốc không nằm trong repository; cần lấy từ gói dữ liệu môn học/nhóm.
+- Dataset gốc mức 50.000 đơn đã có trong [benchmarks](benchmarks/README.md); cần giải nén trước khi import.
 - Migration 002 giả định các bảng có sequence đã có ID; database trống cần quy trình seed phù hợp trước khi chạy migration runner.
 
 ## Tài liệu liên quan
@@ -141,3 +141,14 @@ Không có frontend unit/E2E test script trong `frontend/package.json`. `npm run
 - [HANDOFF.md](HANDOFF.md): ghi chú kỹ thuật bàn giao.
 - [DEMO_GUIDE.md](DEMO_GUIDE.md): chuẩn bị và trình bày demo.
 - [huongdan.md](huongdan.md): đặc tả/đề xuất ban đầu; khi có khác biệt về API, dùng source và hợp đồng hiện tại được mô tả trong README/HANDOFF.
+
+
+## Bộ thực nghiệm và minh chứng đã lưu
+
+- [Bộ 29 kịch bản PostgreSQL–MongoDB và hướng dẫn khôi phục dữ liệu/ảnh](benchmarks/README.md).
+- [Kết quả thực nghiệm gốc và QA web/backend](evidence/README.md).
+- [QA web bổ sung 30/11/2026](evidence/web-qa/2026-11-30-recheck.md): nhập kho, đơn nhiều mặt hàng, vượt tồn, hai tab tranh lượng tồn cuối và phản hồi validation 422.
+- [Log kiểm thử backend 30/11/2026](evidence/backend-tests/2026-11-30-nonintegration.log): 42/42 test không cần DB thật PASS; 19 integration chưa chạy lại. Kết quả này tách biệt với 46 PASS lịch sử ở phần trên.
+
+Dữ liệu/ảnh thực nghiệm được nén trong các ZIP theo chủ đề để giữ gọn cây mã nguồn; script và log văn bản xem được trực tiếp. `UPLOAD_MANIFEST.json` ghi SHA-256 các file bổ sung. Việc bổ sung tài liệu không thay đổi mã web hoặc xác nhận SHA đang chạy trên Render.
+

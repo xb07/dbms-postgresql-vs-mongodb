@@ -1,0 +1,1 @@
+DELETE FROM btl_lab.tx_events WHERE event_id='BTL_TR05';

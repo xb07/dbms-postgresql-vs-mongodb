@@ -1,0 +1,2 @@
+﻿run_id,timestamp_utc,dbms,tier,test_case,repeat,threads,initial_stock,success,out_of_stock,conflict_errors,db_errors,retry_count,elapsed_ms,final_stock,created_orders,created_items,expected_success,expected_out_of_stock,invariant_ok,pass,error_details
+20261105T042949907996Z,2026-11-05T04:29:51+00:00,postgres,50000,CC02,1,20,10,10,10,0,0,0,119.411,0,10,10,10,10,True,True,
